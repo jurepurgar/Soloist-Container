@@ -1,0 +1,18 @@
+services:
+  soloist:
+    build: .
+    network_mode: host
+    restart: unless-stopped
+    devices:
+      - /dev/snd:/dev/snd
+    group_add:
+      - "${AUDIO_GID:?Set AUDIO_GID to the numeric group owning the host playback device}"
+    environment:
+      SOLOIST_API_KEY: "${SOLOIST_API_KEY:?Set SOLOIST_API_KEY in .env}"
+      SOLOIST_DEVICE_NAME: "${SOLOIST_DEVICE_NAME:-Spotify Soloist}"
+      ALSA_DEVICE: "${ALSA_DEVICE:-default}"
+    volumes:
+      - soloist-data:/var/lib/soloist
+
+volumes:
+  soloist-data:
