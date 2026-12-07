@@ -1,6 +1,9 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0-resolute AS powershell
+ARG POWERSHELL_IMAGE=mcr.microsoft.com/dotnet/sdk:10.0-resolute
+ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/runtime:10.0-resolute
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0-resolute
+FROM ${POWERSHELL_IMAGE} AS powershell
+
+FROM ${RUNTIME_IMAGE}
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \

@@ -1,5 +1,6 @@
 services:
   soloist:
+    image: ghcr.io/jurepurgar/soloist-container:latest
     build: .
     network_mode: host
     restart: unless-stopped

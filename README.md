@@ -39,11 +39,17 @@ and stores the executable and ETag in a persistent volume.
    cp .env.example .env
    chmod 600 .env
    # Edit .env privately.
-   docker compose up -d --build
+   docker compose pull
+   docker compose up -d
    docker compose logs -f
    ```
 
 4. Open Spotify on the same network and select the configured device.
+
+The Compose file uses `ghcr.io/jurepurgar/soloist-container:latest`. After the
+first publish, the package must be made public in its GitHub Packages settings
+for unauthenticated pulls. To build locally instead, run
+`docker compose up -d --build`.
 
 The API key is passed to Soloist on its command line as required by Spotify.
 It can be visible to sufficiently privileged users via process inspection,
@@ -93,6 +99,28 @@ restart it (`docker compose restart`) to pick up releases. Spotify builds expire
 10. If Spotify has not published a newer build, restarting cannot extend its
 lifetime. Startup fails explicitly if the download check fails, even with a
 cached binary. Do not share or redistribute the cached Spotify binary.
+
+### Container image updates
+
+The GitHub Actions workflow publishes a multi-architecture image to GHCR on
+relevant changes to the main branch and on manual runs. A daily scheduled run
+compares both base-image digests with annotations on the published image and
+rebuilds only when they change. It pins the resolved digests during the build
+so the recorded metadata matches the actual inputs. A failed registry check
+fails the workflow; if the image has never been published, run the workflow
+manually first. Repository workflow settings must permit package writes.
+GitHub schedules may be delayed or disabled for inactive repositories.
+
+Soloist is not in the image, so a Spotify release does not require an image
+rebuild. Restart the container to check for it. To update the container itself:
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+The image build is not triggered by updates to Ubuntu packages alone unless a
+base image or the project changes, or the workflow is run manually.
 
 ## Troubleshooting
 
